@@ -1,0 +1,48 @@
+# Optional components of the infrastructure.
+#
+# manifests/core/ is always deployed. Each component below adds its own folder.
+# Enable components in .env, for example:
+#   OPTIONAL_COMPONENTS=wordpress,tokens,backup,statistics
+# or choose them interactively with:
+#   python3.11 ./deploy.py --components
+#
+# Core files that depend on a component use conditional blocks, resolved by
+# deploy.py before the ${VAR} substitution:
+#   #@if wordpress        (or: #@if not wordpress)
+#   ...
+#   #@endif
+#
+# requires: components that must be enabled too
+# env:      .env variables that must have a value when the component is enabled
+components:
+  wordpress:
+    description: OpenCitations website on WordPress, with MariaDB and the redirects of the main domain
+    path: manifests/wordpress
+    requires: []
+    env: [WORDPRESS_SERVICE_NAME, WORDPRESS_DOMAIN, WP_CUSTOM_IMAGE, MARIADB_ROOT_PASSWORD,
+          MARIADB_USER_PASSWORD, MARIADB_SUBPATH, WORDPRESS_SUBPATH]
+
+  tokens:
+    description: API access tokens (Redis token store, auth service, Traefik ForwardAuth on the API)
+    path: manifests/tokens
+    requires: [wordpress]    # tokens are requested through the WordPress plugin
+    env: [REDIS_SERVICE_NAME, REDIS_PWD, REDIS_SUB_PATH, REDIS_PORT, REDIS_DB, AUTH_SERVICE_VERSION]
+
+  backup:
+    description: Daily WordPress backup to pCloud with rclone
+    path: manifests/backup
+    requires: [wordpress]
+    env: [BACKUP_SCHEDULE, BACKUP_RETENTION_DAYS, PCLOUD_BACKUP_FOLDER, RCLONE_CONFIG]
+
+  statistics:
+    description: Monthly job that turns the Traefik access log into the data of statistics.opencitations.net
+    path: manifests/statistics
+    requires: []
+    env: [OC_STATISTICS_IP_HASH_SALT, NFS_LOG_PATH, NFS_PUBLIC_LOGS_PATH]
+
+  staging:
+    description: Staging copies of Search, SPARQL, Download, API and LDD
+    path: manifests/staging
+    requires: []
+    env: [SEARCH_BASE_URL_STAGING, SPARQL_BASE_URL_STAGING, DOWNLOAD_BASE_URL_STAGING,
+          API_BASE_URL_STAGING, LDD_BASE_URL_STAGING]

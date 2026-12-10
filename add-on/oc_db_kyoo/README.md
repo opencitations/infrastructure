@@ -9,7 +9,7 @@ Client ─► Traefik ─► Varnish ─► redis-api-cache ─► oc-api ─►
                                                                            QLever meta
 ```
 
-Varnish and the Redis API cache are part of `manifests/04-varnish-rediscache.yaml` (see `docs/oc-api-redis-cache.md`).
+Varnish and the Redis API cache are part of `manifests/core/04-varnish-rediscache.yaml` (see `docs/oc-api-redis-cache.md`).
 
 This folder is not picked up by `./deploy.py` (all manifests) or `./deploy.py -f` (Fleet): the manifest is applied explicitly, as shown below.
 
@@ -57,7 +57,7 @@ Backends are configured with `BACKEND_N_NAME/HOST/PORT/PATH` env vars, with `N` 
    python3.11 ./deploy.py -p add-on/oc_db_kyoo/oc-db-kyoo.yaml
    python3.11 ./deploy.py add-on/oc_db_kyoo/oc-db-kyoo.yaml
    ```
-3. Point `oc-api` to kyoo in `manifests/09-oc-splitted-api.yaml`:
+3. Point `oc-api` to kyoo in `manifests/core/09-oc-splitted-api.yaml`:
    ```yaml
                - name: SPARQL_ENDPOINT_INDEX
                  value: http://oc-db-kyoo-qleverindex-service.default.svc.cluster.local

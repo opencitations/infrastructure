@@ -153,6 +153,18 @@ spec:
 ---
 
 apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: url-decode-forwardslash
+  namespace: default
+spec:
+  replacePathRegex:
+    regex: '%2[Ff]'
+    replacement: /
+
+---
+
+apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
  name: oc-api
@@ -166,6 +178,9 @@ spec:
    - kind: Rule
      match: Host(`${API_BASE_URL}`)
      middlewares:
+#@if tokens
+       - name: api-token-auth
+#@endif
        - name: meta-v1-api-redirects
        - name: index-v1v2-api-redirects
        - name: url-decode-forwardslash

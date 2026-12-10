@@ -8,6 +8,10 @@ production-ready/*
 Thumbs.db
 desktop.ini
 
+#pycache
+__pycache__
+__pycache__/*
+
 # OS X
 .DS_Store
 .Spotlight-V100
