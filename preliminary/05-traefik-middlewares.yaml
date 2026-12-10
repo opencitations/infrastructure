@@ -13,4 +13,4 @@ metadata:
   namespace: default
 spec:
   headers:
-    stsSeconds: 86400        # 1 day; raise to 63072000 (2 years) after a week without problems
+    stsSeconds: 63072000
