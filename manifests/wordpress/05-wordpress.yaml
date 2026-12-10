@@ -31,11 +31,15 @@ spec:
     spec:
       containers:
         - name: mariadb
-          image: mariadb:10.5
+          image: mariadb:11.4.14
           ports:
             - containerPort: 3306
               name: mariadb
           env:
+            # On start, upgrade the data files if they come from an older version
+            # (system tables are backed up in the data directory first)
+            - name: MARIADB_AUTO_UPGRADE
+              value: "1"
             - name: MYSQL_ROOT_PASSWORD
               valueFrom:
                 secretKeyRef:
