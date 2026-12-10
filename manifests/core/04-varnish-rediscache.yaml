@@ -225,8 +225,8 @@ data:
     }
 
     sub rate_limit {
-        # Check if host ends with opencitations.net
-        if (req.http.host ~ "opencitations\.net$") {
+        # Check if host ends with the base domain (BASE_DOMAIN in .env)
+        if (req.http.host ~ "${BASE_DOMAIN_REGEX}$") {
 
             if (req.http.Referer ~ "doi\.im") {
                 if (vsthrottle.is_denied("referer-doi-im", 50, 60s)) {
@@ -316,7 +316,7 @@ data:
         }
 
         # Route requests to the correct backend
-        if (req.http.host == "sparql.opencitations.net") {
+        if (req.http.host == "${SPARQL_BASE_URL}") {
             if (req.url ~ "^/prov(/|\?|$)") {
                 set req.backend_hint = prov;
                 set req.url = regsub(req.url, "^/prov/?", "/");
@@ -327,36 +327,36 @@ data:
             if (req.url !~ "\.(css|js|png|gif|jpeg|jpg|ico|woff2|woff)$") {
                 return (pass);
             }
-        } elsif (req.http.host == "download.opencitations.net") {
+        } elsif (req.http.host == "${DOWNLOAD_BASE_URL}") {
             set req.backend_hint = download;
             if (req.url !~ "\.(css|js|png|gif|jpeg|jpg|ico|woff2|woff)$") {
                 return (pass);
             }
-        } elsif (req.http.host == "ldd.opencitations.net") {
+        } elsif (req.http.host == "${LDD_BASE_URL}") {
             set req.backend_hint = ldd;
             if (req.url !~ "\.(css|js|png|gif|jpeg|jpg|ico|woff2|woff|html)$") {
                 return (pass);
             }
-        } elsif (req.http.host == "lode.opencitations.net") {
+        } elsif (req.http.host == "${LODE_BASE_URL}") {
             set req.backend_hint = lode;
             return (pass);
 
-        } elsif (req.http.host == "oci.opencitations.net") {
+        } elsif (req.http.host == "${OCI_BASE_URL}") {
             set req.backend_hint = oci;
             if (req.url !~ "\.(css|js|png|gif|jpeg|jpg|ico|woff2|woff|html)$") {
                 return (pass);
             }
-        } elsif (req.http.host == "statistics.opencitations.net") {
+        } elsif (req.http.host == "${STATISTICS_BASE_URL}") {
             set req.backend_hint = statistics;
             if (req.url !~ "^/statistics/") {
                 return (pass);
             }
-        } elsif (req.http.host == "search.opencitations.net") {
+        } elsif (req.http.host == "${SEARCH_BASE_URL}") {
             set req.backend_hint = search;
             if (req.url !~ "\.(css|js|png|gif|jpeg|jpg|ico|woff2|woff)$") {
                 return (pass);
             }
-        } elsif (req.http.host == "api.opencitations.net") {
+        } elsif (req.http.host == "${API_BASE_URL}") {
             # Deprecated endpoint - return 410 Gone
             if (req.url ~ "^/index/v1/metadata") {
                 return (synth(410, "Gone"));
@@ -493,7 +493,7 @@ data:
         }
 
         # Cache for statistics
-        if (bereq.http.host == "statistics.opencitations.net" && bereq.url ~ "^/statistics/") {
+        if (bereq.http.host == "${STATISTICS_BASE_URL}" && bereq.url ~ "^/statistics/") {
             set beresp.ttl = 7d;
             set beresp.grace = 1d;
         }
@@ -568,7 +568,7 @@ data:
     # Deliver responses to client
     sub vcl_deliver {
         # Add CORS headers for API and SPARQL requests
-        if (req.http.host == "api.opencitations.net" || req.http.host == "sparql.opencitations.net" || req.http.host == "lode.opencitations.net" || req.http.host == "opencitations.net" || req.http.host == "oci.opencitations.net" || req.http.host == "ldd.opencitations.net") {
+        if (req.http.host == "${API_BASE_URL}" || req.http.host == "${SPARQL_BASE_URL}" || req.http.host == "${LODE_BASE_URL}" || req.http.host == "${WORDPRESS_DOMAIN}" || req.http.host == "${OCI_BASE_URL}" || req.http.host == "${LDD_BASE_URL}") {
             # Allow specific origins or all origins
             if (req.http.Origin) {
                 set resp.http.Access-Control-Allow-Origin = req.http.Origin;
@@ -650,7 +650,7 @@ data:
             set resp.http.Access-Control-Allow-Origin = "*";
             set resp.http.Access-Control-Allow-Methods = "GET, POST, HEAD, OPTIONS";
             set resp.http.Access-Control-Allow-Headers = "Content-Type, Authorization, X-Requested-With, Accept, Origin, DNT, User-Agent";
-            set resp.body = "410 Gone - The endpoint /index/v1/metadata has been deprecated and is no longer available. See https://api.opencitations.net/ for current API documentation.";
+            set resp.body = "410 Gone - The endpoint /index/v1/metadata has been deprecated and is no longer available. See https://${API_BASE_URL}/ for current API documentation.";
             return (deliver);
         }
 

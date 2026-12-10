@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 import os
+import re
 import sys
 import subprocess
 import argparse
@@ -23,6 +24,23 @@ def check_helm_installation():
     else:
         print("Helm is already installed")
 
+def strip_inline_comment(value):
+    """Remove a trailing '# comment' from a .env value.
+
+    As in dotenv, '#' starts a comment only outside quotes and after a space,
+    so values such as 'pass#word' or '"a # b"' are kept as they are.
+    """
+    quote = None
+    for i, char in enumerate(value):
+        if quote:
+            if char == quote:
+                quote = None
+        elif char in ('"', "'"):
+            quote = char
+        elif char == '#' and (i == 0 or value[i - 1].isspace()):
+            return value[:i].rstrip()
+    return value.rstrip()
+
 def load_environment():
     """Load environment variables from .env file and process computed variables"""
     if not os.path.exists('.env'):
@@ -40,7 +58,7 @@ def load_environment():
             if line and not line.startswith('#'):
                 key, value = line.split('=', 1)
                 key = key.strip()
-                value = value.strip()
+                value = strip_inline_comment(value.strip())
                 
                 # Check if value contains an expression with '+'
                 if '+' in value:
@@ -71,6 +89,10 @@ def load_environment():
         
         # Combine all parts into final value
         env_vars[key] = ''.join(processed_parts)
+
+    # Regex-safe copy of BASE_DOMAIN, used by the Varnish rate limit
+    if env_vars.get('BASE_DOMAIN'):
+        env_vars['BASE_DOMAIN_REGEX'] = re.escape(env_vars['BASE_DOMAIN'].strip('"\''))
     
     return env_vars
 
@@ -175,6 +197,11 @@ def process_yaml(file_path, env_vars, components=None):
     if components is None:
         components = enabled_components(env_vars)
     content = apply_conditionals(content, components, file_path)
+
+    # Without BASE_DOMAIN the Varnish rate limit would silently match no host
+    if '${BASE_DOMAIN_REGEX}' in content and 'BASE_DOMAIN_REGEX' not in env_vars:
+        print(f"Error: {file_path} needs BASE_DOMAIN in .env (for example BASE_DOMAIN=opencitations.net)")
+        sys.exit(1)
 
     for key, value in env_vars.items():
         # Rimuovi apici solo all'inizio e alla fine della stringa
@@ -300,6 +327,15 @@ def install_traefik(env_vars):
         print("Skipping Traefik installation/update.")
         return
 
+    # Pin the chart: without --version Helm takes the newest chart, which can
+    # bring breaking changes (CRDs to upgrade first, renamed values)
+    chart_version = env_vars.get('TRAEFIK_CHART_VERSION', '').strip('"\'')
+    if not chart_version:
+        print("Error: set TRAEFIK_CHART_VERSION in .env (the Traefik Helm chart version to install)")
+        print("The version running now is in the CHART column of: helm list -n default")
+        sys.exit(1)
+    print(f"Traefik Helm chart version: {chart_version}")
+
     # Get user's home directory
     home_dir = os.path.expanduser("~")
     
@@ -355,7 +391,7 @@ def install_traefik(env_vars):
             # Install Traefik using Helm with processed values file
             install_command = (
                 f"helm install --values={tmp_values_file} traefik traefik/traefik "
-                "--namespace default"
+                f"--namespace default --version {chart_version}"
             )
             if not execute_command(install_command, env=helm_env, quiet=False):
                 print("Failed to install Traefik.")
@@ -373,7 +409,7 @@ def install_traefik(env_vars):
                 # Update Traefik using Helm upgrade with processed values file
                 upgrade_command = (
                     f"helm upgrade --values={tmp_values_file} traefik traefik/traefik "
-                    "--namespace default"
+                    f"--namespace default --version {chart_version}"
                 )
                 if not execute_command(upgrade_command, env=helm_env, quiet=False):
                     print("Failed to update Traefik configuration.")

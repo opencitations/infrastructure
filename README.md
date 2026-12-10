@@ -2,9 +2,21 @@
 SPDX-License-Identifier: ISC
 -->
 
-[<img src="https://img.shields.io/badge/powered%20by-OpenCitations-%239931FC?labelColor=2D22DE" />](http://opencitations.net)
+<p align="center">
+  <img src="docs/opencitations-logo.png" width="112" height="112" alt="OpenCitations logo">
+</p>
 
-# OpenCitations Kubernetes Infrastructure
+<h1 align="center">OpenCitations Kubernetes Infrastructure</h1>
+
+<p align="center">
+  <a href="http://opencitations.net"><img src="https://img.shields.io/badge/powered%20by-OpenCitations-%239931FC?labelColor=2D22DE" alt="Powered by OpenCitations"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-ISC-e76f42" alt="License: ISC"></a>
+  <img src="https://img.shields.io/badge/Kubernetes-Rancher%20%7C%20Fleet-326ce5" alt="Kubernetes, managed with Rancher and Fleet">
+  <img src="https://img.shields.io/badge/ingress-Traefik%20v3-24a1c1" alt="Ingress: Traefik v3">
+  <img src="https://img.shields.io/badge/SPARQL-QLever-534ab7" alt="SPARQL databases: QLever">
+  <img src="https://img.shields.io/badge/deploy.py-Python%203.11-24292f" alt="Deployment script: Python 3.11">
+  <a href="https://github.com/opencitations/infrastructure/commits/main"><img src="https://img.shields.io/github/last-commit/opencitations/infrastructure?color=24292f" alt="Last commit"></a>
+</p>
 
 This repository contains the Kubernetes manifests and deployment tools for deploying and managing OpenCitations services on a Kubernetes cluster. To begin working with this infrastructure, you'll need to either clone or fork this repository to your own GitHub account.
 
@@ -72,6 +84,7 @@ Edit the `.env` file with your specific configurations for services, infrastruct
 1. Edit `preliminary/03-traefik-values.yaml`:
    - Modify `additionalArguments` section for HTTPS certificate configuration
    - If not using MetalLB, for instance in a Cloud environment, remove the MetalLB-specific configurations
+2. Set `TRAEFIK_CHART_VERSION` in `.env`: `deploy.py -i` installs and upgrades exactly that version of the Traefik Helm chart. To change version, read the chart's upgrade notes first (some versions require upgrading the CRDs before the chart).
 
 ### 5. Domain Configuration
 
@@ -79,6 +92,7 @@ Update the domain addresses in .env configuration file:
 - Web service manifests
 - API service manifests
 - Any other services with web addresses
+- `BASE_DOMAIN`: Varnish rate-limits the hosts that end with it. Varnish routes each host using the same `*_BASE_URL` values
 
 ### 6. Services system requirements
 
@@ -144,7 +158,7 @@ GIT_TOKEN=your-personal-access-token
 
 1. Create a Fleet configuration file `fleet.yaml`:
 ```yaml
-namespace: opencitations
+defaultNamespace: default
 targetCustomizations:
   - name: production
     clusterSelector:
