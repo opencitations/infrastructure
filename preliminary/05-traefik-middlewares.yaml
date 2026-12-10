@@ -1,0 +1,16 @@
+# Middlewares referenced by Traefik's static configuration (03-traefik-values.yaml).
+# deploy.py -i applies this file before a Traefik upgrade and right after a fresh
+# install (the Middleware CRD only exists once Traefik is installed).
+# Never delete a Middleware listed here while 03-traefik-values.yaml still uses it:
+# every HTTPS route would answer 404.
+
+# HSTS on every HTTPS response, attached to the websecure entrypoint with
+# --entryPoints.websecure.http.middlewares=default-hsts@kubernetescrd
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: hsts
+  namespace: default
+spec:
+  headers:
+    stsSeconds: 86400        # 1 day; raise to 63072000 (2 years) after a week without problems

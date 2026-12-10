@@ -71,9 +71,9 @@ RCLONE_CONFIG=your_base64_encoded_config_here
 
 ### 3. Deployment
 
-Deploy the backup system:
+Enable the `backup` component (it requires `wordpress`) with `python3.11 ./deploy.py --components`, then deploy the backup system:
 ```bash
-python3.11 ./deploy.py manifests/14-wp-backup.yaml
+python3.11 ./deploy.py manifests/backup/14-wp-backup.yaml
 ```
 
 ## Monitoring and Management

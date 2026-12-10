@@ -8,6 +8,8 @@ additionalArguments:
   - '--entrypoints.web.forwardedHeaders.trustedIPs=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16'
   - '--entrypoints.websecure.forwardedHeaders.trustedIPs=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16'
   - '--entryPoints.websecure.http.encodequerysemicolons=true'
+  # HSTS on every HTTPS response: the Middleware is in 05-traefik-middlewares.yaml
+  - '--entryPoints.websecure.http.middlewares=default-hsts@kubernetescrd'
   - '--log.level=INFO'
   - '--accesslog.filepath=/var/log/traefik/traefik-access.log'
   - '--accesslog.format=json'

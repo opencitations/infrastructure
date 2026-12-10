@@ -21,11 +21,11 @@ You can find these files on this GitHub Repo -> https://github.com/opencitations
 |------|---------|
 | `oc_auth_service/app/main.py` | FastAPI auth service |
 | `oc_auth_service/Dockerfile` | Docker image |
-| `05-wordpress-mariadb-redis-authtoken-OPTIONAL.yaml` | Deployment + ForwardAuth middleware + IngressRoute override |
+| `manifests/tokens/05-tokens.yaml` | Redis token store, auth service Deployment and the `api-token-auth` ForwardAuth middleware |
 
 ## Deploy
 
-**Important:** `05-wordpress-mariadb-redis-authtoken-OPTIONAL.yaml` overwrites the `oc-api` (inside the file `09-oc-splitted-api.yaml`) IngressRoute to add ForwardAuth.
+Enable the `tokens` component (`OPTIONAL_COMPONENTS` in `.env`, or `python3.11 ./deploy.py --components`). With it enabled, the `oc-api` IngressRoute in `manifests/core/09-oc-splitted-api.yaml` gets the `api-token-auth` ForwardAuth middleware (`#@if tokens` block).
 
 ## Verify
 

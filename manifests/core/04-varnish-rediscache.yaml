@@ -153,10 +153,12 @@ data:
     import vsthrottle;
     import std;
 
+    #@if wordpress
     backend wordpress {
         .host = "${WORDPRESS_SERVICE_NAME}.default.svc.cluster.local";
         .port = "80";
     }
+    #@endif
 
     backend sparql {
         .host = "oc-sparql-service.default.svc.cluster.local";
@@ -366,6 +368,7 @@ data:
             # Remove Authorization from cache key - response is identical for all users
             unset req.http.Authorization;
             
+        #@if wordpress
         } elsif (req.http.host == "${WORDPRESS_DOMAIN}") {
             set req.backend_hint = wordpress;
 
@@ -415,6 +418,7 @@ data:
                 set req.http.X-Cache-Skip = "true";
                 return (pass);
             }
+        #@endif
         } else {
             return (synth(404, "Not Found"));
         }
