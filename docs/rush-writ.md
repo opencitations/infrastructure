@@ -30,8 +30,8 @@ and `deploy.py -f` never deploy it. You apply its manifest by hand, as described
 
 ```ini
 #-----> Writ
-WRIT_IMAGE=ghcr.io/rempairamore/writ
-WRIT_VERSION=0.1.11
+WRIT_IMAGE=ghcr.io/rash-framework/writ
+WRIT_VERSION=sha-54294d9
 # Pinned rocs image: rocs has no releases, so use a digest (docker buildx imagetools inspect ghcr.io/rash-framework/rocs:latest)
 WRIT_ROCS_IMAGE=ghcr.io/rash-framework/rocs@sha256:<digest>
 WRIT_BASE_URL=writ.opencitations.net
