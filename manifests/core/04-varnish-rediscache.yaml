@@ -774,6 +774,8 @@ spec:
            - thread_pool_max=600
            - '-p'
            - thread_pool_timeout=400
+           - '-p'
+           - nuke_limit=10000
          ports:
            - containerPort: 80
              protocol: TCP
